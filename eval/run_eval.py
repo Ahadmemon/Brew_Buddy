@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -15,14 +17,32 @@ from app import load_local_env
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the live Brew Buddy comparison")
+    parser.add_argument("--output", default="eval/results.json", help="Checkpoint file for this model run")
+    args = parser.parse_args()
     load_local_env()
     questions = json.loads((ROOT / "eval/questions.json").read_text(encoding="utf-8"))
-    all_results = {"baseline": [], "optimized": []}
-    output = ROOT / "eval/results.json"
+    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("LLM_MODEL", "(missing)")
+    metadata = {"base_url": base_url, "model": model}
+    all_results = {"_meta": metadata, "baseline": [], "optimized": []}
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
     if output.exists():
         saved = json.loads(output.read_text(encoding="utf-8"))
+        previous_meta = saved.get("_meta")
+        if previous_meta and previous_meta != metadata:
+            raise SystemExit(
+                f"This checkpoint uses {previous_meta.get('model')} at {previous_meta.get('base_url')}. "
+                f"Run this model to a separate file with --output. Current model: {model}."
+            )
+        if not previous_meta and any(saved.get(name) for name in ("baseline", "optimized")):
+            raise SystemExit("This legacy checkpoint has no model metadata. Choose a new --output file to avoid mixing models.")
         for name in all_results:
-            all_results[name] = saved.get(name, [])
+            if name != "_meta":
+                all_results[name] = saved.get(name, [])
+    output.parent.mkdir(parents=True, exist_ok=True)
     for name, responder in (("baseline", baseline_answer), ("optimized", optimized_answer)):
         print(f"Running {name} on {len(questions)} questions...")
         for index, item in enumerate(questions, start=1):
@@ -51,8 +71,13 @@ def main() -> None:
             if "HTTP 429 [RESOURCE_EXHAUSTED]" in result.get("error", ""):
                 print("Gemini quota is exhausted. Results are checkpointed; rerun after the provider quota resets to resume.")
                 return
-    print(f"Saved raw responses to {output.relative_to(ROOT)}")
-    for name, results in all_results.items():
+    try:
+        output_display = str(output.relative_to(ROOT))
+    except ValueError:
+        output_display = str(output)
+    print(f"Saved raw responses to {output_display}")
+    for name in ("baseline", "optimized"):
+        results = all_results[name]
         successful = [row for row in results if not row.get("error")]
         if not successful:
             print(f"{name}: no successful responses yet ({len(results)} failures)")

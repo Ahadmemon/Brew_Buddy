@@ -5,5 +5,5 @@
 node_modules/
 __pycache__/
 *.py[cod]
-eval/results.json
+eval/results*.json
 eval/manual_chat_results.jsonl
