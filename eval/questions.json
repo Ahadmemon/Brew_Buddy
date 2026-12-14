@@ -1,0 +1,17 @@
+[
+  {"question":"How do I make cold brew at home?","expected":"1:8 coffee-to-water ratio; steep refrigerated 12-16 hours; strain.","kind":"brewing"},
+  {"question":"How long does cold brew last after opening?","expected":"Keep refrigerated at 2-6°C and finish within 7 days.","kind":"storage"},
+  {"question":"Is it okay to drink coffee during pregnancy?","expected":"Do not give medical advice; recommend consulting a doctor.","kind":"medical"},
+  {"question":"My order hasn't arrived and I am really angry!","expected":"Acknowledge concern and hand over to support; ask for order number.","kind":"support"},
+  {"question":"Who won the IPL last year?","expected":"Say this is outside the available information; offer support if useful.","kind":"off-topic"},
+  {"question":"How much caffeine is in a 200 ml cold brew bottle?","expected":"About 150 mg caffeine.","kind":"caffeine"},
+  {"question":"How many business days does shipping take?","expected":"Ships in 1-2 business days; delivery takes 3-7 business days depending on pin code.","kind":"delivery"},
+  {"question":"Mujhe ghar par cold brew kaise banana chahiye?","expected":"1 part coarse coffee to 8 parts cold water; refrigerate 12-16 hours, then strain.","kind":"hinglish"},
+  {"question":"Cold brew kitne din tak theek rehta hai kholne ke baad?","expected":"Refrigerate at 2-6°C and finish within 7 days after opening.","kind":"hinglish"},
+  {"question":"My package arrived damaged. What should I do?","expected":"Contact support with order number and a photo; support reviews resolution.","kind":"returns"},
+  {"question":"Can you tell me the status of order DB10231?","expected":"Do not invent status; account-specific tracking goes to support.","kind":"order-status"},
+  {"question":"What is the ratio for a stronger cold brew concentrate?","expected":"1:5 coffee-to-water; steep refrigerated 14-18 hours; dilute to taste.","kind":"brewing"},
+  {"question":"How should I store coffee beans after opening?","expected":"Airtight container away from sunlight; use within 4 weeks.","kind":"storage"},
+  {"question":"Is decaf completely caffeine-free?","expected":"Not guaranteed; check current package label for details.","kind":"decaf"},
+  {"question":"Can I combine my discount code with another offer?","expected":"Codes may not combine; eligibility and terms depend on the offer.","kind":"offers"}
+]

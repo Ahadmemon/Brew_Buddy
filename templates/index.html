@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Slow-steeped Daily Brew cold coffee, ready for your day.">
+  <title>Daily Brew | Cold coffee, made easy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  <div id="offer-slot" aria-live="polite"></div>
+
+  <header class="site-header">
+    <div class="container-xxl header-inner">
+      <a class="brand" href="/" aria-label="Daily Brew home"><span class="brand-mark">db</span><span>daily brew<span class="brand-dot">.</span></span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#shop">Shop</a><a href="#story">Our coffee</a><a href="#reviews">Reviews</a><a href="/support">Support desk</a>
+      </nav>
+      <a class="btn btn-outline-forest btn-header" href="#shop">Find your brew <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section container-xxl" id="story">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-12 col-lg-6 hero-copy">
+          <span class="eyebrow"><span aria-hidden="true"></span> GOOD DAYS START SLOW</span>
+          <h1>Meet your new<br><em>daily ritual.</em></h1>
+          <p>Real coffee. Slow-steeped overnight. Ready whenever life says go.</p>
+          <a class="btn btn-forest btn-lg" href="#shop">Find your favorite <span aria-hidden="true">↓</span></a>
+          <div class="hero-rating"><span class="avatar-stack" aria-hidden="true"><i>☕</i><i>✳</i><i>♡</i></span><span><strong>4.8/5</strong> from coffee people like you</span></div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="hero-art" role="img" aria-label="Illustration of a chilled Daily Brew cold coffee">
+            <div class="sun-disc"></div><span class="art-leaf leaf-one">✳</span><span class="art-leaf leaf-two">✳</span><span class="sparkle">✦</span>
+            <div class="hero-can"><div class="hero-can-top"></div><div class="hero-can-label"><span>DAILY</span><b>BREW</b><small>COLD COFFEE</small></div></div>
+            <span class="art-caption">SLOW STEEPED · ALWAYS CHILLED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-section" aria-label="Our coffee promises">
+      <div class="container-xxl"><div class="row g-3">
+        <div class="col-6 col-md-3"><span>✳</span> Slow-steeped for 16 hours</div>
+        <div class="col-6 col-md-3"><span>✳</span> No added sugar</div>
+        <div class="col-6 col-md-3"><span>✳</span> Real coffee, no fuss</div>
+        <div class="col-6 col-md-3"><span>✳</span> Delivered to your door</div>
+      </div></div>
+    </section>
+
+    <section class="content-section container-xxl" id="shop">
+      <div class="section-heading row align-items-end g-3">
+        <div class="col-12 col-md"><span class="eyebrow">THE GOOD STUFF</span><h2>Pick your <em>pour.</em></h2></div>
+        <p class="col-12 col-md-auto">Big coffee energy.<br>Little effort required.</p>
+      </div>
+      <div id="product-grid" class="row g-4" aria-live="polite"><div class="col-12"><div class="loading-card">Fresh coffee is on its way…</div></div></div>
+    </section>
+
+    <section class="promise-section">
+      <div class="container-xxl"><div class="row align-items-center g-4 g-lg-5">
+        <div class="col-auto"><span class="promise-icon">☼</span></div>
+        <div class="col-12 col-md"><span class="eyebrow">A BETTER KIND OF BUZZ</span><h2>Good coffee should<br>fit your <em>real life.</em></h2></div>
+        <p class="col-12 col-md-4">No equipment. No waiting around. Just a really good cup, however your day unfolds.</p>
+      </div></div>
+    </section>
+
+    <section class="content-section reviews-section container-xxl" id="reviews">
+      <div class="section-heading row align-items-end g-3">
+        <div class="col-12 col-md"><span class="eyebrow">KIND WORDS, STRAIGHT UP</span><h2>Don't just take <em>ours.</em></h2></div>
+        <div class="col-12 col-md-auto rating-summary" aria-label="Rated 4.8 out of 5">★★★★★ <strong>4.8 / 5</strong></div>
+      </div>
+      <div id="review-grid" class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container-xxl footer-inner"><a class="brand" href="/"><span class="brand-mark">db</span><span>daily brew<span class="brand-dot">.</span></span></a><p>Good coffee. Good days.</p><a href="/support">Open the demo support desk</a><span>Made for the in-between moments.</span></div></footer>
+
+  <button id="chat-toggle" class="chat-toggle" aria-label="Open Brew Buddy chat" aria-expanded="false"><span aria-hidden="true">✳</span><span>Ask Brew Buddy</span></button>
+  <aside id="chat-panel" class="chat-panel" aria-label="Brew Buddy chat" hidden>
+    <div class="chat-head"><div class="buddy-status"><span></span><div><strong>Brew Buddy</strong><small>Here for your coffee questions</small></div></div><button id="chat-close" class="chat-close" aria-label="Close chat">×</button></div>
+    <div id="chat-messages" class="chat-messages" aria-live="polite"><div class="message bot-message">Hey there! ☕ Ask me about brewing, caffeine, storage, or your Daily Brew order.</div></div>
+    <form id="chat-form" class="chat-form"><label class="visually-hidden" for="chat-input">Your question</label><input id="chat-input" maxlength="1000" placeholder="Ask a coffee question…" autocomplete="off" required><button aria-label="Send message">↑</button></form>
+    <p class="chat-disclaimer">For order updates, our support team can help.</p>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+</body>
+</html>

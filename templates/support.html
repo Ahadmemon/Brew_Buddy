@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <title>Support desk | Daily Brew</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/support.js') }}"></script>
+</head>
+<body class="support-page">
+  <header class="site-header"><div class="container-xxl header-inner">
+    <a class="brand" href="/" aria-label="Daily Brew home"><span class="brand-mark">db</span><span>daily brew<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav" aria-label="Support navigation"><a href="/">Storefront</a><a href="/support" aria-current="page">Support desk</a></nav>
+    <span class="support-demo-label">DEMO SUPPORT TOOL</span>
+  </div></header>
+
+  <main class="container-xxl support-main">
+    <div class="support-title"><div><span class="eyebrow">INTERNAL TOOL</span><h1>Order support desk</h1><p>Find customer orders, review open requests, and prepare a reply.</p></div><button id="refresh-support" class="btn btn-outline-forest" type="button">Refresh data</button></div>
+
+    <section class="support-panel card" aria-labelledby="search-heading">
+      <div class="support-panel-head"><div><span class="eyebrow">ORDER LOOKUP</span><h2 id="search-heading">Search by order ID, AWB, or phone</h2></div></div>
+      <form id="order-search" class="support-search"><label class="visually-hidden" for="order-query">Order ID, AWB, or phone number</label><input id="order-query" class="form-control" placeholder="e.g. DB10231, DL883201, or 9876500011" required><button class="btn btn-forest" type="submit">Search orders</button></form>
+      <div id="order-results" class="support-results" aria-live="polite"><p class="support-empty">Search a customer to see their orders, newest first.</p></div>
+    </section>
+
+    <section class="support-panel card" aria-labelledby="tickets-heading">
+      <div class="support-panel-head"><div><span class="eyebrow">CUSTOMER CARE</span><h2 id="tickets-heading">Open tickets <span id="ticket-count" class="support-count">0</span></h2></div></div>
+      <div id="ticket-list" class="support-ticket-list" aria-live="polite"><p class="support-empty">Loading open tickets…</p></div>
+    </section>
+
+    <section class="support-panel card" aria-labelledby="flags-heading">
+      <div class="support-panel-head"><div><span class="eyebrow">NEEDS A LOOK</span><h2 id="flags-heading">Delayed shipments <span id="flag-count" class="support-count">0</span></h2><p>Shipped more than seven days ago and not marked delivered.</p></div></div>
+      <div id="flag-list" class="support-flag-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container-xxl footer-inner"><a class="brand" href="/"><span class="brand-mark">db</span><span>daily brew<span class="brand-dot">.</span></span></a><span>Sample data only. Replies are copied for staff review; no email or courier is contacted.</span></div></footer>
+</body>
+</html>

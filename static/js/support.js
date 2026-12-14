@@ -1,0 +1,140 @@
+const orderResults = document.querySelector('#order-results');
+const ticketList = document.querySelector('#ticket-list');
+const flagList = document.querySelector('#flag-list');
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const destination = new URL(link.href, window.location.href);
+  if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname || link.target || link.hasAttribute('download')) return;
+  event.preventDefault();
+  document.documentElement.classList.add('is-leaving');
+  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+  window.setTimeout(() => window.location.assign(destination.href), delay);
+});
+
+window.addEventListener('pageshow', () => document.documentElement.classList.remove('is-leaving'));
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function dateLabel(value) {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.valueOf()) ? value : parsed.toLocaleString();
+}
+
+async function requestJSON(url, options = {}) {
+  const response = await fetch(url, options);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'The support service could not complete that request.');
+  return payload;
+}
+
+function renderOrders(orders) {
+  orderResults.replaceChildren();
+  if (!orders.length) {
+    orderResults.append(element('p', 'support-empty', 'No matching order found. Check the ID, AWB, or phone number.'));
+    return;
+  }
+  const title = element('h3', 'support-result-title', `${orders[0].customer_name} · ${orders[0].customer_phone}`);
+  const table = element('div', 'table-responsive');
+  const rows = element('table', 'table support-order-table');
+  const head = element('thead');
+  const headerRow = element('tr');
+  ['Order', 'Placed', 'Status', 'Courier / AWB', 'Items', 'Total'].forEach((label) => headerRow.append(element('th', '', label)));
+  head.append(headerRow);
+  const body = element('tbody');
+  orders.forEach((order) => {
+    const row = element('tr');
+    [order.order_id, dateLabel(order.created_at), order.status, [order.courier, order.awb].filter(Boolean).join(' · ') || 'Not shipped', order.items, `₹${Number(order.total).toLocaleString('en-IN')}`].forEach((value) => row.append(element('td', '', value)));
+    body.append(row);
+  });
+  rows.append(head, body); table.append(rows); orderResults.append(title, table);
+}
+
+function renderTickets(tickets) {
+  document.querySelector('#ticket-count').textContent = String(tickets.length);
+  ticketList.replaceChildren();
+  if (!tickets.length) {
+    ticketList.append(element('p', 'support-empty', 'No open tickets right now.'));
+    return;
+  }
+  tickets.forEach((ticket) => {
+    const card = element('article', `support-ticket${ticket.multiple_open_tickets ? ' has-ticket-flag' : ''}`);
+    const top = element('div', 'support-ticket-top');
+    const title = element('div');
+    title.append(element('h3', '', `${ticket.ticket_id} · ${ticket.latest_order?.customer_name || ticket.customer_phone}`));
+    title.append(element('p', 'support-ticket-meta', `${ticket.channel} · ${dateLabel(ticket.created_at)} · ${ticket.customer_phone}`));
+    top.append(title);
+    if (ticket.multiple_open_tickets) top.append(element('span', 'support-flag-pill', 'Multiple open tickets'));
+    card.append(top);
+    card.append(element('p', 'support-customer-message', `Customer: ${ticket.message}`));
+    const requested = ticket.requested_order;
+    const latest = ticket.latest_order;
+    card.append(element('p', 'support-latest-order', requested ? `Ticket order ${requested.order_id}: ${requested.status}${requested.awb ? ` · ${requested.courier} ${requested.awb}` : ''}` : 'No matching order recorded on this ticket.'));
+    if (latest && latest.order_id !== requested?.order_id) card.append(element('p', 'support-latest-order', `Latest customer order: ${latest.order_id} · ${latest.status}`));
+    const label = element('label', 'support-reply-label', 'Suggested reply (editable)');
+    const textarea = element('textarea', 'form-control support-reply');
+    textarea.value = ticket.suggested_reply;
+    textarea.setAttribute('aria-label', `Editable suggested reply for ${ticket.ticket_id}`);
+    label.append(textarea); card.append(label);
+    const actions = element('div', 'support-ticket-actions');
+    const copy = element('button', 'btn btn-outline-forest', 'Copy reply'); copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(textarea.value); copy.textContent = 'Copied'; }
+      catch { textarea.focus(); textarea.select(); copy.textContent = 'Select and copy'; }
+    });
+    const resolve = element('button', 'btn btn-forest', 'Mark resolved'); resolve.type = 'button';
+    resolve.addEventListener('click', async () => {
+      resolve.disabled = true;
+      try { await requestJSON(`/api/support/tickets/${encodeURIComponent(ticket.ticket_id)}/resolve`, { method: 'POST' }); await refreshSupport(); }
+      catch (error) { resolve.disabled = false; window.alert(error.message); }
+    });
+    actions.append(copy, resolve); card.append(actions); ticketList.append(card);
+  });
+}
+
+function renderFlags(orders) {
+  document.querySelector('#flag-count').textContent = String(orders.length);
+  flagList.replaceChildren();
+  if (!orders.length) {
+    flagList.append(element('p', 'support-empty', 'No delayed shipments are currently flagged.'));
+    return;
+  }
+  orders.slice(0, 20).forEach((order) => {
+    const row = element('div', 'support-flag-row');
+    row.append(element('strong', '', `${order.order_id} · ${order.customer_name}`));
+    row.append(element('span', '', `${order.created_at} · ${order.courier} ${order.awb}`));
+    flagList.append(row);
+  });
+}
+
+async function refreshSupport() {
+  const data = await requestJSON('/api/support/tickets');
+  renderTickets(data.tickets);
+  renderFlags(data.flagged_orders);
+}
+
+document.querySelector('#order-search').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const query = document.querySelector('#order-query').value.trim();
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  orderResults.replaceChildren(element('p', 'support-empty', 'Searching orders…'));
+  try { renderOrders((await requestJSON(`/api/support/orders?query=${encodeURIComponent(query)}`)).orders); }
+  catch (error) { orderResults.replaceChildren(element('p', 'support-error', error.message)); }
+  finally { button.disabled = false; }
+});
+
+document.querySelector('#refresh-support').addEventListener('click', async () => {
+  try { await refreshSupport(); }
+  catch (error) { ticketList.replaceChildren(element('p', 'support-error', error.message)); }
+});
+
+refreshSupport().catch((error) => {
+  ticketList.replaceChildren(element('p', 'support-error', error.message));
+});

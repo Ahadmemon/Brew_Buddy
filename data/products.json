@@ -1,0 +1,51 @@
+[
+  {
+    "id": "classic-cold-brew",
+    "name": "Daily Brew Classic Cold Brew",
+    "subtitle": "Smooth, slow-steeped coffee. Ready when you are.",
+    "size": "200 ml × 6 pack",
+    "price": 540,
+    "mrp": 600,
+    "rating": 4.8,
+    "reviewCount": 128,
+    "badge": "Customer favorite",
+    "benefits": ["Slow-steeped for 16 hours", "No added sugar", "Ready to drink, anywhere"],
+    "ingredients": "Water, arabica coffee extract.",
+    "serving": "Enjoy chilled over ice, or pour over milk. Refrigerate and finish within 7 days of opening.",
+    "faqs": [
+      {"question":"How much caffeine is in a bottle?","answer":"One 200 ml bottle has about 150 mg caffeine."},
+      {"question":"How should I serve it?","answer":"Enjoy chilled over ice, or pour over milk."},
+      {"question":"How long does it last after opening?","answer":"Keep refrigerated at 2–6°C and finish within 7 days."},
+      {"question":"Does it contain added sugar?","answer":"No. The ingredients are water and arabica coffee extract."}
+    ],
+    "reviews": [
+      {"name":"Aarav M.","rating":5,"text":"Smooth, not bitter, and easy to take to work."},
+      {"name":"Nisha K.","rating":5,"text":"My fridge staple. Great over a little oat milk."},
+      {"name":"Kabir S.","rating":4,"text":"Convenient and consistent. I like it best over ice."}
+    ]
+  },
+  {
+    "id": "hazelnut-cold-brew",
+    "name": "Daily Brew Hazelnut Cold Brew",
+    "subtitle": "A mellow hazelnut note in every chilled sip.",
+    "size": "200 ml × 6 pack",
+    "price": 570,
+    "mrp": 630,
+    "rating": 4.7,
+    "reviewCount": 86,
+    "badge": "A little treat",
+    "benefits": ["Slow-steeped coffee", "Soft hazelnut flavor", "Chill and enjoy"],
+    "ingredients": "Coffee, water, natural flavour. Check the package for current allergen details.",
+    "serving": "Serve chilled over ice. Check the current package label for ingredient and allergen information.",
+    "faqs": [
+      {"question":"Is it ready to drink?","answer":"Yes. Chill it, open it, and enjoy over ice."},
+      {"question":"Does it contain allergens?","answer":"Check the current package label for the latest ingredient and allergen information."},
+      {"question":"How should I store it?","answer":"Keep refrigerated at 2–6°C and finish within 7 days after opening."},
+      {"question":"Can I add milk?","answer":"Yes, serve it over ice with milk if you like."}
+    ],
+    "reviews": [
+      {"name":"Rhea P.","rating":5,"text":"A gentle flavor and not too sweet."},
+      {"name":"Dev A.","rating":4,"text":"Lovely chilled on a warm afternoon."}
+    ]
+  }
+]

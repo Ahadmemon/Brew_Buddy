@@ -1,0 +1,12 @@
+{
+  "name": "daily-brew-web",
+  "private": true,
+  "scripts": {
+    "build:css": "@tailwindcss/cli -i ./web/tailwind.input.css -o ./web/styles.css --minify",
+    "watch:css": "@tailwindcss/cli -i ./web/tailwind.input.css -o ./web/styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

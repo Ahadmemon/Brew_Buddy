@@ -1,0 +1,10 @@
+[
+  {
+    "id": "brew15",
+    "headline": "A little more brew for your buck",
+    "description": "Get 15% off your first order with code BREW15.",
+    "code": "BREW15",
+    "startDate": "2026-01-01",
+    "endDate": "2027-12-31"
+  }
+]

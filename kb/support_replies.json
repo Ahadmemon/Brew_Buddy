@@ -1,0 +1,7 @@
+{
+  "packed": "Your order is packed and being prepared for dispatch. We'll share tracking details as soon as it ships.",
+  "shipped": "Your order is with {courier} (tracking: {awb}). Our team will check the latest delivery update.",
+  "delivered": "The courier marked your order delivered. Our team will verify the delivery details with you.",
+  "returned": "The order is marked as returned. Our team will review the return and contact you about next steps.",
+  "unknown": "Our support team will review your order and get back to you."
+}

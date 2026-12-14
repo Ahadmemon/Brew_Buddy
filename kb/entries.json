@@ -1,0 +1,20 @@
+[
+  {"id":"kb-001","topic":"storage","text":"Keep Daily Brew cold brew refrigerated at 2-6°C. Once opened, finish within 7 days. Store coffee beans in an airtight container away from sunlight; use within 4 weeks of opening."},
+  {"id":"kb-002","topic":"brewing","text":"For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12-16 hours, then strain."},
+  {"id":"kb-003","topic":"brewing","text":"For a stronger cold brew concentrate, use 1 part coarse-ground coffee to 5 parts cold water and steep refrigerated for 14-18 hours. Dilute to taste before drinking."},
+  {"id":"kb-004","topic":"health-safety","text":"Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, advise the customer to consult their doctor. Never give medical advice."},
+  {"id":"kb-005","topic":"orders","text":"Orders ship in 1-2 business days. Delivery takes 3-7 business days depending on pin code. For order status, ask for the order number and hand over to the support team."},
+  {"id":"kb-006","topic":"caffeine","text":"One 200 ml bottle of Daily Brew cold brew has about 150 mg caffeine. One cup of our instant coffee has about 60 mg."},
+  {"id":"kb-007","topic":"products","text":"Daily Brew Classic Cold Brew is a ready-to-drink black coffee made with water and coffee. A six-pack contains six 200 ml bottles."},
+  {"id":"kb-008","topic":"products","text":"Daily Brew Hazelnut Cold Brew is a ready-to-drink flavored coffee. Check the product label for the current ingredient and allergen information before serving a customer."},
+  {"id":"kb-009","topic":"products","text":"Daily Brew whole coffee beans are 250 g per pouch. Grind shortly before brewing for best flavor and store airtight after opening."},
+  {"id":"kb-010","topic":"brewing","text":"For hot coffee, use about 1-2 teaspoons of instant coffee per 200 ml hot water, then adjust to taste. Do not boil prepared coffee for a long time."},
+  {"id":"kb-011","topic":"offers","text":"Promotional codes apply only to eligible products during the dates and terms shown with the offer. A code may not combine with another discount."},
+  {"id":"kb-012","topic":"delivery","text":"Delivery estimates are business days and can vary by pin code, courier capacity, weather, or public holidays. The tracking page has the latest scan."},
+  {"id":"kb-013","topic":"returns","text":"If an order arrives damaged or incorrect, contact support with the order number and a photo of the package. Support will review the issue and available resolution."},
+  {"id":"kb-014","topic":"subscriptions","text":"Subscription orders renew on the schedule selected at checkout. Customers can manage or pause an upcoming subscription from their account before its renewal is processed."},
+  {"id":"kb-015","topic":"grinding","text":"Use a coarse, even grind for cold brew. A finer grind can make the drink bitter or cloudy and can be harder to filter."},
+  {"id":"kb-016","topic":"decaf","text":"Daily Brew decaf coffee is not guaranteed to be completely caffeine-free. Check the current package label for product-specific caffeine details."},
+  {"id":"kb-017","topic":"packaging","text":"Please recycle the clean outer carton where local facilities accept it. Follow local guidance for bottle and pouch disposal."},
+  {"id":"kb-018","topic":"support","text":"For account-specific order changes, missing deliveries, refunds, or payment issues, collect the order number and connect the customer to the support team. Do not promise a refund or delivery date."}
+]
