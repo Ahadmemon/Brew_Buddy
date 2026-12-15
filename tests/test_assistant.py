@@ -54,6 +54,21 @@ class AssistantTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "UNAVAILABLE.*high demand"):
                 call_llm("instruction", "question")
 
+    def test_groq_model_setting_overrides_generic_model(self):
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "choices": [{"message": {"content": "ok"}}],
+            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+        }).encode()
+        with patch.dict(os.environ, {
+            "LLM_API_KEY": "stale-other-provider-key", "GROQ_API_KEY": "groq-test-key",
+            "LLM_MODEL": "old-model", "GROQ_MODEL": "openai/gpt-oss-120b",
+            "LLM_BASE_URL": "https://api.groq.com/openai/v1",
+        }), patch("assistant.urllib.request.urlopen", return_value=response) as urlopen:
+            call_llm("instruction", "question")
+        payload = json.loads(urlopen.call_args.args[0].data)
+        self.assertEqual(payload["model"], "openai/gpt-oss-120b")
+
     def test_retrieval_prompt_contains_only_a_few_entries(self):
         result = answer("How do I make cold brew at home?", client=fake_client)
         self.assertLessEqual(len(result["kb_ids"]), 3)

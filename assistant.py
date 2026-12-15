@@ -31,10 +31,11 @@ def call_llm(system: str, user: str) -> dict:
     base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
     is_groq = "api.groq.com" in base_url
     api_key = os.getenv("GROQ_API_KEY") if is_groq else os.getenv("LLM_API_KEY")
-    model = os.getenv("LLM_MODEL")
+    model = (os.getenv("GROQ_MODEL") or os.getenv("LLM_MODEL")) if is_groq else os.getenv("LLM_MODEL")
     if not api_key or not model:
         key_name = "GROQ_API_KEY" if is_groq else "LLM_API_KEY"
-        raise RuntimeError(f"Set {key_name} and LLM_MODEL (see .env.example)")
+        model_name = "GROQ_MODEL" if is_groq else "LLM_MODEL"
+        raise RuntimeError(f"Set {key_name} and {model_name} (see .env.example)")
     # Gemini and Groq's OpenAI-compatible APIs accept system instructions;
     # OpenAI's newer reasoning models use the developer role.
     instruction_role = "system" if (is_groq or "generativelanguage.googleapis.com" in base_url) else "developer"

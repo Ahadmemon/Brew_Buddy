@@ -23,7 +23,7 @@ def main() -> None:
     load_local_env()
     questions = json.loads((ROOT / "eval/questions.json").read_text(encoding="utf-8"))
     base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("LLM_MODEL", "(missing)")
+    model = os.getenv("GROQ_MODEL") or os.getenv("LLM_MODEL", "(missing)")
     metadata = {"base_url": base_url, "model": model}
     all_results = {"_meta": metadata, "baseline": [], "optimized": []}
     output = Path(args.output)
