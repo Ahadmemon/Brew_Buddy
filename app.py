@@ -97,7 +97,7 @@ def chat():
 def support_orders():
     query = request.args.get("query", "").strip()
     if not query or len(query) > 100:
-        return jsonify(error="Enter an order ID, AWB, or customer phone number."), 400
+        return jsonify(error="Enter part of an order ID, AWB, phone number, or customer name."), 400
     return jsonify(orders=search_orders(query))
 
 

@@ -43,6 +43,15 @@ class SupportTests(unittest.TestCase):
         self.assertEqual(len(support.search_orders("9876500011")), 2)
         self.assertEqual(support.search_orders("not-an-order"), [])
 
+    def test_search_matches_partial_phone_name_order_and_tracking_number(self):
+        self.assertEqual(len(support.search_orders("500011")), 2)
+        self.assertEqual(len(support.search_orders("asha")), 2)
+        self.assertEqual(len(support.search_orders("db10001")), 2)
+        self.assertEqual(len(support.search_orders("88320")), 2)
+
+    def test_search_name_is_case_and_spacing_insensitive(self):
+        self.assertEqual([order["order_id"] for order in support.search_orders(" ASHA ")], ["DB10002", "DB10001"])
+
     def test_chat_handoff_creates_ticket_and_invalid_order_does_not(self):
         with self.assertRaises(support.SupportError):
             support.create_ticket("DB99999", "package is missing")

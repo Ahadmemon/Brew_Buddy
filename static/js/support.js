@@ -37,23 +37,31 @@ async function requestJSON(url, options = {}) {
 function renderOrders(orders) {
   orderResults.replaceChildren();
   if (!orders.length) {
-    orderResults.append(element('p', 'support-empty', 'No matching order found. Check the ID, AWB, or phone number.'));
+    orderResults.append(element('p', 'support-empty', 'No matches found. Try another part of the name, phone, order ID, or AWB.'));
     return;
   }
-  const title = element('h3', 'support-result-title', `${orders[0].customer_name} · ${orders[0].customer_phone}`);
-  const table = element('div', 'table-responsive');
-  const rows = element('table', 'table support-order-table');
-  const head = element('thead');
-  const headerRow = element('tr');
-  ['Order', 'Placed', 'Status', 'Courier / AWB', 'Items', 'Total'].forEach((label) => headerRow.append(element('th', '', label)));
-  head.append(headerRow);
-  const body = element('tbody');
+  const customers = new Map();
   orders.forEach((order) => {
-    const row = element('tr');
-    [order.order_id, dateLabel(order.created_at), order.status, [order.courier, order.awb].filter(Boolean).join(' · ') || 'Not shipped', order.items, `₹${Number(order.total).toLocaleString('en-IN')}`].forEach((value) => row.append(element('td', '', value)));
-    body.append(row);
+    if (!customers.has(order.customer_phone)) customers.set(order.customer_phone, []);
+    customers.get(order.customer_phone).push(order);
   });
-  rows.append(head, body); table.append(rows); orderResults.append(title, table);
+  customers.forEach((customerOrders) => {
+    const first = customerOrders[0];
+    orderResults.append(element('h3', 'support-result-title', `${first.customer_name} · ${first.customer_phone}`));
+    const table = element('div', 'table-responsive');
+    const rows = element('table', 'table support-order-table');
+    const head = element('thead');
+    const headerRow = element('tr');
+    ['Order', 'Placed', 'Status', 'Courier / AWB', 'Items', 'Total'].forEach((label) => headerRow.append(element('th', '', label)));
+    head.append(headerRow);
+    const body = element('tbody');
+    customerOrders.forEach((order) => {
+      const row = element('tr');
+      [order.order_id, dateLabel(order.created_at), order.status, [order.courier, order.awb].filter(Boolean).join(' · ') || 'Not shipped', order.items, `₹${Number(order.total).toLocaleString('en-IN')}`].forEach((value) => row.append(element('td', '', value)));
+      body.append(row);
+    });
+    rows.append(head, body); table.append(rows); orderResults.append(table);
+  });
 }
 
 function renderTickets(tickets) {

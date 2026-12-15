@@ -44,24 +44,28 @@ def _write_csv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> Non
 
 
 def search_orders(query: str) -> list[dict[str, str]]:
-    """Find by exact order ID, AWB or phone and return that customer's orders."""
-    search = "".join(character for character in query.strip().lower() if character.isalnum())
+    """Find partial order, AWB, phone, or customer-name matches.
+
+    Matching orders are expanded to all orders for each matched customer so
+    support staff can see the complete recent order history.
+    """
+    search = "".join(character for character in query.strip().casefold() if character.isalnum())
     if not search:
         return []
     orders = _read_csv(ORDERS_FILE)
-    matching = [
-        order for order in orders
-        if search in {
-            "".join(character for character in order["order_id"].lower() if character.isalnum()),
-            "".join(character for character in order["awb"].lower() if character.isalnum()),
-            "".join(character for character in order["customer_phone"] if character.isalnum()),
-        }
-    ]
+    def normalize(value: str) -> str:
+        return "".join(character for character in value.casefold() if character.isalnum())
+
+    def matches(order: dict[str, str]) -> bool:
+        fields = ("order_id", "awb", "customer_phone", "customer_name")
+        return any(search in normalize(order.get(field, "")) for field in fields)
+
+    matching = [order for order in orders if matches(order)]
     if not matching:
         return []
-    phone = matching[0]["customer_phone"]
+    phones = {order["customer_phone"] for order in matching}
     return sorted(
-        (order for order in orders if order["customer_phone"] == phone),
+        (order for order in orders if order["customer_phone"] in phones),
         key=lambda order: order["created_at"], reverse=True,
     )
 
