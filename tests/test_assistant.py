@@ -69,6 +69,15 @@ class AssistantTests(unittest.TestCase):
         payload = json.loads(urlopen.call_args.args[0].data)
         self.assertEqual(payload["model"], "openai/gpt-oss-120b")
 
+    def test_groq_placeholder_key_fails_before_network_call(self):
+        with patch.dict(os.environ, {
+            "GROQ_API_KEY": "your-groq-api-key", "GROQ_MODEL": "openai/gpt-oss-120b",
+            "LLM_BASE_URL": "https://api.groq.com/openai/v1",
+        }), patch("assistant.urllib.request.urlopen") as urlopen:
+            with self.assertRaisesRegex(RuntimeError, "Set GROQ_API_KEY and GROQ_MODEL"):
+                call_llm("instruction", "question")
+        urlopen.assert_not_called()
+
     def test_retrieval_prompt_contains_only_a_few_entries(self):
         result = answer("How do I make cold brew at home?", client=fake_client)
         self.assertLessEqual(len(result["kb_ids"]), 3)

@@ -32,7 +32,7 @@ def call_llm(system: str, user: str) -> dict:
     is_groq = "api.groq.com" in base_url
     api_key = os.getenv("GROQ_API_KEY") if is_groq else os.getenv("LLM_API_KEY")
     model = (os.getenv("GROQ_MODEL") or os.getenv("LLM_MODEL")) if is_groq else os.getenv("LLM_MODEL")
-    if not api_key or not model:
+    if not api_key or api_key.lower().startswith("your-") or not model:
         key_name = "GROQ_API_KEY" if is_groq else "LLM_API_KEY"
         model_name = "GROQ_MODEL" if is_groq else "LLM_MODEL"
         raise RuntimeError(f"Set {key_name} and {model_name} (see .env.example)")
