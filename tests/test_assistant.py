@@ -23,15 +23,19 @@ class AssistantTests(unittest.TestCase):
         for base_url, expected_role in (
             ("https://api.openai.com/v1", "developer"),
             ("https://generativelanguage.googleapis.com/v1beta/openai/", "system"),
+            ("https://api.groq.com/openai/v1", "system"),
         ):
             with self.subTest(base_url=base_url):
                 with patch.dict(os.environ, {
-                    "LLM_API_KEY": "test-key", "LLM_MODEL": "test-model", "LLM_BASE_URL": base_url,
+                    "LLM_API_KEY": "test-key", "GROQ_API_KEY": "groq-test-key",
+                    "LLM_MODEL": "test-model", "LLM_BASE_URL": base_url,
                 }), patch("assistant.urllib.request.urlopen", return_value=response) as urlopen:
                     call_llm("instruction", "question")
                     request = urlopen.call_args.args[0]
                     payload = json.loads(request.data)
                     self.assertEqual(payload["messages"][0]["role"], expected_role)
+                    if "api.groq.com" in base_url:
+                        self.assertEqual(request.get_header("Authorization"), "Bearer groq-test-key")
                     if "generativelanguage.googleapis.com" in base_url:
                         self.assertEqual(payload["reasoning_effort"], "low")
                     else:

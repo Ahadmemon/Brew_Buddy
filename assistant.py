@@ -28,14 +28,16 @@ def format_context(entries: list[dict]) -> str:
 
 def call_llm(system: str, user: str) -> dict:
     """Call an OpenAI-compatible chat completions endpoint using stdlib HTTP."""
-    api_key = os.getenv("LLM_API_KEY")
     base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    is_groq = "api.groq.com" in base_url
+    api_key = os.getenv("GROQ_API_KEY") if is_groq else os.getenv("LLM_API_KEY")
     model = os.getenv("LLM_MODEL")
     if not api_key or not model:
-        raise RuntimeError("Set LLM_API_KEY and LLM_MODEL (see .env.example)")
-    # OpenAI's newer reasoning models use developer messages; Gemini's
-    # OpenAI-compatible endpoint documents system messages.
-    instruction_role = "system" if "generativelanguage.googleapis.com" in base_url else "developer"
+        key_name = "GROQ_API_KEY" if is_groq else "LLM_API_KEY"
+        raise RuntimeError(f"Set {key_name} and LLM_MODEL (see .env.example)")
+    # Gemini and Groq's OpenAI-compatible APIs accept system instructions;
+    # OpenAI's newer reasoning models use the developer role.
+    instruction_role = "system" if (is_groq or "generativelanguage.googleapis.com" in base_url) else "developer"
     payload = json.dumps({
         "model": model,
         "messages": [{"role": instruction_role, "content": system}, {"role": "user", "content": user}],
@@ -104,7 +106,7 @@ def answer(question: str, *, client=call_llm) -> dict:
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Ask Brew Buddy (configure LLM_API_KEY and LLM_MODEL)")
+    parser = argparse.ArgumentParser(description="Ask Brew Buddy (configure the provider key and LLM_MODEL)")
     parser.add_argument("question")
     args = parser.parse_args()
     print(json.dumps(answer(args.question), ensure_ascii=False, indent=2))
