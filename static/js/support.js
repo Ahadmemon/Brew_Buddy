@@ -1,5 +1,6 @@
 const orderResults = document.querySelector('#order-results');
 const ticketList = document.querySelector('#ticket-list');
+const resolvedTicketList = document.querySelector('#resolved-ticket-list');
 const flagList = document.querySelector('#flag-list');
 const orderQuery = document.querySelector('#order-query');
 let searchDebounce;
@@ -67,11 +68,12 @@ function renderOrders(orders) {
   });
 }
 
-function renderTickets(tickets) {
-  document.querySelector('#ticket-count').textContent = String(tickets.length);
-  ticketList.replaceChildren();
+function renderTickets(tickets, resolved = false) {
+  const list = resolved ? resolvedTicketList : ticketList;
+  document.querySelector(resolved ? '#resolved-ticket-count' : '#ticket-count').textContent = String(tickets.length);
+  list.replaceChildren();
   if (!tickets.length) {
-    ticketList.append(element('p', 'support-empty', 'No open tickets right now.'));
+    list.append(element('p', 'support-empty', resolved ? 'No resolved tickets yet.' : 'No open tickets right now.'));
     return;
   }
   tickets.forEach((ticket) => {
@@ -81,31 +83,40 @@ function renderTickets(tickets) {
     title.append(element('h3', '', `${ticket.ticket_id} · ${ticket.latest_order?.customer_name || ticket.customer_phone}`));
     title.append(element('p', 'support-ticket-meta', `${ticket.channel} · ${dateLabel(ticket.created_at)} · ${ticket.customer_phone}`));
     top.append(title);
-    if (ticket.multiple_open_tickets) top.append(element('span', 'support-flag-pill', 'Multiple open tickets'));
+    if (resolved) top.append(element('span', 'support-flag-pill', 'Resolved'));
+    else if (ticket.multiple_open_tickets) top.append(element('span', 'support-flag-pill', 'Multiple open tickets'));
     card.append(top);
     card.append(element('p', 'support-customer-message', `Customer: ${ticket.message}`));
     const requested = ticket.requested_order;
     const latest = ticket.latest_order;
     card.append(element('p', 'support-latest-order', requested ? `Ticket order ${requested.order_id}: ${requested.status}${requested.awb ? ` · ${requested.courier} ${requested.awb}` : ''}` : 'No matching order recorded on this ticket.'));
     if (latest && latest.order_id !== requested?.order_id) card.append(element('p', 'support-latest-order', `Latest customer order: ${latest.order_id} · ${latest.status}`));
-    const label = element('label', 'support-reply-label', 'Suggested reply (editable)');
-    const textarea = element('textarea', 'form-control support-reply');
-    textarea.value = ticket.suggested_reply;
-    textarea.setAttribute('aria-label', `Editable suggested reply for ${ticket.ticket_id}`);
-    label.append(textarea); card.append(label);
     const actions = element('div', 'support-ticket-actions');
-    const copy = element('button', 'btn btn-outline-forest', 'Copy reply'); copy.type = 'button';
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(textarea.value); copy.textContent = 'Copied'; }
-      catch { textarea.focus(); textarea.select(); copy.textContent = 'Select and copy'; }
+    if (!resolved) {
+      const label = element('label', 'support-reply-label', 'Suggested reply (editable)');
+      const textarea = element('textarea', 'form-control support-reply');
+      textarea.value = ticket.suggested_reply;
+      textarea.setAttribute('aria-label', `Editable suggested reply for ${ticket.ticket_id}`);
+      label.append(textarea); card.append(label);
+      const copy = element('button', 'btn btn-outline-forest', 'Copy reply'); copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(textarea.value); copy.textContent = 'Copied'; }
+        catch { textarea.focus(); textarea.select(); copy.textContent = 'Select and copy'; }
+      });
+      actions.append(copy);
+    }
+    const toggle = element('button', resolved ? 'btn btn-outline-forest' : 'btn btn-forest', resolved ? 'Mark not resolved' : 'Mark resolved'); toggle.type = 'button';
+    toggle.addEventListener('click', async () => {
+      const action = resolved ? 'reopen' : 'resolve';
+      const confirmation = resolved
+        ? `Reopen ticket ${ticket.ticket_id}? It will return to the open queue.`
+        : `Mark ticket ${ticket.ticket_id} as resolved? You can reopen it later if this was a mistake.`;
+      if (!window.confirm(confirmation)) return;
+      toggle.disabled = true;
+      try { await requestJSON(`/api/support/tickets/${encodeURIComponent(ticket.ticket_id)}/${action}`, { method: 'POST' }); await refreshSupport(); }
+      catch (error) { toggle.disabled = false; window.alert(error.message); }
     });
-    const resolve = element('button', 'btn btn-forest', 'Mark resolved'); resolve.type = 'button';
-    resolve.addEventListener('click', async () => {
-      resolve.disabled = true;
-      try { await requestJSON(`/api/support/tickets/${encodeURIComponent(ticket.ticket_id)}/resolve`, { method: 'POST' }); await refreshSupport(); }
-      catch (error) { resolve.disabled = false; window.alert(error.message); }
-    });
-    actions.append(copy, resolve); card.append(actions); ticketList.append(card);
+    actions.append(toggle); card.append(actions); list.append(card);
   });
 }
 
@@ -127,6 +138,7 @@ function renderFlags(orders) {
 async function refreshSupport() {
   const data = await requestJSON('/api/support/tickets');
   renderTickets(data.tickets);
+  renderTickets(data.resolved_tickets, true);
   renderFlags(data.flagged_orders);
 }
 

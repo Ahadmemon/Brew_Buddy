@@ -105,10 +105,11 @@ def create_ticket(order_id: str, message: str, channel: str = "chat") -> dict[st
     return {**ticket, "order_id": order["order_id"], "customer_name": order["customer_name"]}
 
 
-def list_open_tickets() -> list[dict[str, object]]:
+def _list_tickets(status: str) -> list[dict[str, object]]:
     orders = _read_csv(ORDERS_FILE)
     tickets = _read_csv(TICKETS_FILE)
     replies = json.loads(REPLIES_FILE.read_text(encoding="utf-8"))
+    selected_tickets = [ticket for ticket in tickets if ticket["status"].lower() == status]
     open_tickets = [ticket for ticket in tickets if ticket["status"].lower() == "open"]
     open_counts: dict[str, int] = {}
     for ticket in open_tickets:
@@ -116,7 +117,7 @@ def list_open_tickets() -> list[dict[str, object]]:
 
     results = []
     order_by_id = {order["order_id"]: order for order in orders}
-    for ticket in open_tickets:
+    for ticket in selected_tickets:
         customer_orders = sorted(
             (order for order in orders if order["customer_phone"] == ticket["customer_phone"]),
             key=lambda order: order["created_at"], reverse=True,
@@ -131,22 +132,39 @@ def list_open_tickets() -> list[dict[str, object]]:
             "latest_order": latest,
             "requested_order": requested_order,
             "suggested_reply": reply,
-            "multiple_open_tickets": open_counts[ticket["customer_phone"]] > 1,
+            "multiple_open_tickets": open_counts.get(ticket["customer_phone"], 0) > 1,
         })
     return sorted(results, key=lambda ticket: ticket["created_at"], reverse=True)
 
 
-def resolve_ticket(ticket_id: str) -> bool:
+def list_open_tickets() -> list[dict[str, object]]:
+    return _list_tickets("open")
+
+
+def list_resolved_tickets() -> list[dict[str, object]]:
+    return _list_tickets("resolved")
+
+
+def _set_ticket_resolved(ticket_id: str, resolved: bool) -> bool:
     with _write_lock:
         tickets = _read_csv(TICKETS_FILE)
         found = False
         for ticket in tickets:
-            if ticket["ticket_id"] == ticket_id and ticket["status"].lower() == "open":
-                ticket["status"] = "resolved"
+            expected_status = "open" if resolved else "resolved"
+            if ticket["ticket_id"] == ticket_id and ticket["status"].lower() == expected_status:
+                ticket["status"] = "resolved" if resolved else "open"
                 found = True
         if found:
             _write_csv(TICKETS_FILE, TICKET_FIELDS, tickets)
         return found
+
+
+def resolve_ticket(ticket_id: str) -> bool:
+    return _set_ticket_resolved(ticket_id, True)
+
+
+def reopen_ticket(ticket_id: str) -> bool:
+    return _set_ticket_resolved(ticket_id, False)
 
 
 def get_order_flags(now: datetime | None = None) -> list[dict[str, str]]:

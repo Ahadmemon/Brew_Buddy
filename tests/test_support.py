@@ -75,6 +75,14 @@ class SupportTests(unittest.TestCase):
         self.assertTrue(support.resolve_ticket("T501"))
         self.assertFalse(support.resolve_ticket("T501"))
         self.assertEqual([ticket["ticket_id"] for ticket in support.list_open_tickets()], ["T502"])
+        self.assertEqual([ticket["ticket_id"] for ticket in support.list_resolved_tickets()], ["T501"])
+
+    def test_resolved_ticket_can_be_reopened(self):
+        self.assertTrue(support.resolve_ticket("T501"))
+        self.assertTrue(support.reopen_ticket("T501"))
+        self.assertFalse(support.reopen_ticket("T501"))
+        self.assertIn("T501", [ticket["ticket_id"] for ticket in support.list_open_tickets()])
+        self.assertNotIn("T501", [ticket["ticket_id"] for ticket in support.list_resolved_tickets()])
 
     def test_only_old_undelivered_shipments_are_flagged(self):
         flagged = support.get_order_flags(datetime(2026, 12, 15, 12, 0))

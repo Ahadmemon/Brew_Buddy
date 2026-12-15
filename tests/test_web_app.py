@@ -58,6 +58,13 @@ class WebAppTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/support/tickets", json={"order_id": "", "message": "Help"}).status_code, 404)
         self.assertEqual(self.client.post("/api/support/tickets", json={"order_id": 1, "message": "Help"}).status_code, 400)
 
+    def test_support_ticket_reopen_route(self):
+        with patch("app.reopen_ticket", return_value=True) as reopen:
+            response = self.client.post("/api/support/tickets/T501/reopen")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["status"], "open")
+        reopen.assert_called_once_with("T501")
+
 
 if __name__ == "__main__":
     unittest.main()
