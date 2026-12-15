@@ -1,6 +1,9 @@
 const orderResults = document.querySelector('#order-results');
 const ticketList = document.querySelector('#ticket-list');
 const flagList = document.querySelector('#flag-list');
+const orderQuery = document.querySelector('#order-query');
+let searchDebounce;
+let activeSearch;
 
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');
@@ -127,15 +130,41 @@ async function refreshSupport() {
   renderFlags(data.flagged_orders);
 }
 
-document.querySelector('#order-search').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const query = document.querySelector('#order-query').value.trim();
-  const button = event.currentTarget.querySelector('button');
-  button.disabled = true;
+async function searchOrders(query) {
+  const normalizedQuery = query.trim();
+  if (normalizedQuery.length < 2) {
+    if (activeSearch) activeSearch.abort();
+    orderResults.replaceChildren(element('p', 'support-empty', 'Type at least 2 characters to search.'));
+    return;
+  }
+  if (activeSearch) activeSearch.abort();
+  const controller = new AbortController();
+  activeSearch = controller;
   orderResults.replaceChildren(element('p', 'support-empty', 'Searching orders…'));
-  try { renderOrders((await requestJSON(`/api/support/orders?query=${encodeURIComponent(query)}`)).orders); }
-  catch (error) { orderResults.replaceChildren(element('p', 'support-error', error.message)); }
-  finally { button.disabled = false; }
+  try {
+    const data = await requestJSON(`/api/support/orders?query=${encodeURIComponent(normalizedQuery)}`, { signal: controller.signal });
+    if (activeSearch === controller) renderOrders(data.orders);
+  } catch (error) {
+    if (error.name !== 'AbortError' && activeSearch === controller) {
+      orderResults.replaceChildren(element('p', 'support-error', error.message));
+    }
+  }
+}
+
+orderQuery.addEventListener('input', () => {
+  window.clearTimeout(searchDebounce);
+  const query = orderQuery.value.trim();
+  if (query.length < 2) {
+    searchOrders(query);
+    return;
+  }
+  searchDebounce = window.setTimeout(() => searchOrders(query), 280);
+});
+
+document.querySelector('#order-search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  window.clearTimeout(searchDebounce);
+  searchOrders(orderQuery.value);
 });
 
 document.querySelector('#refresh-support').addEventListener('click', async () => {
