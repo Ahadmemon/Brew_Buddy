@@ -30,9 +30,9 @@ The retriever sends at most three relevant KB entries downstream. When it finds 
 The baseline sends all 18 entries; the optimized assistant sends at most three and skips the model call when retrieval finds nothing. For a live evaluation, put provider settings in `.env` or export the three variables in your shell (keep the key private), then run:
 
 ```sh
-export LLM_BASE_URL="https://api.groq.com/openai/v1"
-export GROQ_MODEL="openai/gpt-oss-120b"
-export GROQ_API_KEY="your-groq-api-key"
+export LLM_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"
+export LLM_MODEL="gemini-3.1-flash-lite"
+export LLM_API_KEY="your-gemini-api-key"
 python3 assistant.py "How do I make cold brew at home?"
 .venv/bin/python eval/run_eval.py
 ```
@@ -41,7 +41,7 @@ The completed run made 30 live requests (15 questions against each version) usin
 
 Storefront chat questions, answers, provider errors, and support handoffs are appended locally to `eval/manual_chat_results.jsonl` (ignored by Git because conversations may contain customer details). These manual runs are separate from the baseline-versus-optimized evaluation. Two historical exchanges supplied in the project conversation were backfilled locally; earlier browser messages that were not shared and were not persisted by the old app cannot be recovered.
 
-The current app configuration uses Groq's OpenAI-compatible endpoint at `https://api.groq.com/openai/v1` and `GROQ_MODEL=openai/gpt-oss-120b`. Put your Groq key in `GROQ_API_KEY` in the local `.env` file; never put it in `.env.example` or commit it. The completed comparison table below is a historical Gemini run, not a Groq evaluation. To reproduce it, change the local `.env` to Gemini settings first. Model availability and developer-plan limits can change; check Groq's [supported models](https://console.groq.com/docs/models) and [rate limits](https://console.groq.com/docs/rate-limits) before a live evaluation.
+The current app configuration uses Google's Gemini OpenAI-compatible endpoint and `gemini-3.1-flash-lite`. Put your Gemini key in `LLM_API_KEY` in the local `.env` file; never put it in `.env.example` or commit it. The completed comparison table below is a historical Gemini 3.5 Flash-Lite run. Gemini model availability, pricing, and quotas can change; check the [model list](https://ai.google.dev/gemini-api/docs/models), [pricing](https://ai.google.dev/gemini-api/docs/pricing), and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) before a live evaluation.
 
 | Version | Model | Avg input tokens/question | Avg output tokens/question | Est. cost / 1,000 questions (₹) | Avg latency (s) | Good answers / 15 |
 |---|---|---:|---:|---:|---:|---:|

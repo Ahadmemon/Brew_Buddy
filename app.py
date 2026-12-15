@@ -154,7 +154,7 @@ def main() -> None:
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "8000"))
     endpoint = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("GROQ_MODEL") or os.getenv("LLM_MODEL", "(missing)")
+    model = os.getenv("GROQ_MODEL") if "api.groq.com" in endpoint else os.getenv("LLM_MODEL", "(missing)")
     print(f"Daily Brew is running at http://{host}:{port} (Ctrl+C to stop)")
     print(f"Assistant provider: {endpoint} | model: {model}")
     app.run(host=host, port=port, debug=False, threaded=True)
